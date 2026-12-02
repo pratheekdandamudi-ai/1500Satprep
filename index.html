@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1550+ Digital SAT Trainer · Hard Module 2</title>
+<meta name="description" content="Bluebook-style Hard Module 2 Digital SAT practice with trap analysis, Desmos, pacing, and error-log analytics.">
+<!-- KaTeX for math rendering (falls back to plain text if offline) -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady=true;window.dispatchEvent(new Event('katex-ready'))"></script>
+<style>
+:root{
+  --ink:#1e1e1e; --navy:#1b2a4a; --blue:#324dc7; --blue-soft:#e8ecfb; --bg:#ffffff; --panel:#f7f8fa;
+  --line:#d6d9de; --muted:#5f6670; --ok:#16794a; --ok-soft:#e6f4ec; --bad:#c0262d; --bad-soft:#fdecec;
+  --warn:#a85d00; --warn-soft:#fff4e0; --flag:#c8102e; --radius:10px;
+  --serif: "Noto Serif", Georgia, "Times New Roman", serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --topbar-h:64px; --footbar-h:64px; --modebar-h:44px; --calc-w:440px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:var(--sans);color:var(--ink);background:var(--bg);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #8ea2ff;outline-offset:2px}
+
+/* ---------- Top bar ---------- */
+.topbar{position:fixed;top:0;left:0;right:0;height:var(--topbar-h);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 20px;background:#fff;z-index:40;
+  border-bottom:2px dashed transparent;
+  background-image:linear-gradient(#fff,#fff),repeating-linear-gradient(90deg,#1b2a4a 0 14px,#324dc7 14px 28px,#f2b705 28px 42px,#16794a 42px 56px);
+  background-origin:border-box;background-clip:padding-box,border-box}
+.tb-left{min-width:0}
+.tb-title{font-weight:700;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-sub{font-size:12.5px;color:var(--muted)}
+.tb-center{display:flex;flex-direction:column;align-items:center;gap:2px}
+.timer{font-variant-numeric:tabular-nums;font-weight:700;font-size:20px;letter-spacing:.5px;line-height:1.1}
+.timer .tgt{font-weight:500;font-size:13px;color:var(--muted);margin-left:4px}
+.timer.over{color:var(--bad)}
+.timer.hidden-t .val,.timer.hidden-t .tgt{visibility:hidden}
+.timer-ctrls{display:flex;gap:6px}
+.pill{border:1px solid var(--line);background:#fff;border-radius:999px;padding:1px 10px;font-size:12px}
+.pill:hover{background:var(--panel)}
+.tb-right{display:flex;gap:4px;flex-wrap:nowrap}
+.tool{display:flex;flex-direction:column;align-items:center;gap:1px;border:0;background:none;padding:6px 8px;border-radius:8px;font-size:12px;color:var(--navy);min-width:62px}
+.tool svg{width:22px;height:22px}
+.tool:hover{background:var(--blue-soft)}
+.tool.active{background:var(--blue-soft);color:var(--blue)}
+.tool[hidden]{display:none}
+
+/* ---------- Mode bar ---------- */
+.modebar{position:fixed;top:var(--topbar-h);left:0;right:0;height:var(--modebar-h);display:flex;align-items:center;gap:6px;padding:0 20px;background:var(--panel);border-bottom:1px solid var(--line);overflow-x:auto;z-index:30;scrollbar-width:none}
+.modebar::-webkit-scrollbar{display:none}
+.mode{border:1px solid transparent;background:none;border-radius:999px;padding:4px 12px;font-size:13.5px;white-space:nowrap;color:var(--muted);font-weight:600}
+.mode .cnt{display:inline-block;min-width:20px;padding:0 6px;margin-left:4px;border-radius:999px;background:#e4e7ec;color:var(--ink);font-size:12px}
+.mode:hover{background:#eceef2}
+.mode.on{background:var(--navy);color:#fff}
+.mode.on .cnt{background:rgba(255,255,255,.2);color:#fff}
+
+/* ---------- Main ---------- */
+main{position:fixed;top:calc(var(--topbar-h) + var(--modebar-h));bottom:var(--footbar-h);left:0;right:0;overflow:hidden;transition:left .25s ease}
+body.calc-open main{left:var(--calc-w)}
+.split{display:grid;grid-template-columns:1fr 6px 1fr;height:100%}
+.pane{overflow-y:auto;padding:28px 36px 48px}
+.divider{background:var(--line);position:relative}
+.divider::after{content:"";position:absolute;top:50%;left:-5px;width:16px;height:36px;transform:translateY(-50%);border-radius:6px;background:#fff;border:1px solid var(--line)}
+.passage{font-family:var(--serif);font-size:17.5px;line-height:1.7;max-width:640px;margin:0 auto}
+.passage p{margin:0 0 14px}
+.passage table{border-collapse:collapse;margin:12px 0 4px;font-family:var(--sans);font-size:14.5px;width:100%}
+.passage caption{font-weight:700;text-align:left;padding-bottom:6px;font-size:14px}
+.passage th,.passage td{border:1px solid #9aa0a8;padding:6px 10px;text-align:center}
+.passage th{background:#f0f2f5}
+.blank{display:inline-block;min-width:80px;border-bottom:2px solid var(--ink);margin:0 2px}
+.center-col{height:100%;overflow-y:auto;padding:28px 24px 48px}
+.center-inner{max-width:760px;margin:0 auto}
+.q-inner{max-width:640px;margin:0 auto}
+
+/* question header strip */
+.qhead{display:flex;align-items:center;gap:10px;background:#eceef1;border-bottom:2px dashed #b8bec7;padding:6px 8px;margin-bottom:18px;border-radius:4px 4px 0 0}
+.qnum{background:#000;color:#fff;font-weight:700;min-width:30px;height:30px;display:grid;place-items:center;border-radius:3px;padding:0 6px}
+.flagbtn{display:flex;align-items:center;gap:6px;border:0;background:none;font-size:14px;padding:4px 6px;border-radius:6px}
+.flagbtn svg{width:16px;height:18px;fill:none;stroke:var(--ink);stroke-width:2}
+.flagbtn.on svg{fill:var(--flag);stroke:var(--flag)}
+.flagbtn.on{font-weight:700}
+.flagbtn:hover{background:#e0e3e8}
+.skilltag{font-size:12px;color:var(--muted);margin-left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:40%}
+.abc{border:1.5px solid var(--ink);background:#fff;border-radius:5px;font-size:12.5px;font-weight:700;padding:2px 7px;position:relative;text-decoration:line-through}
+.abc.on{background:var(--blue);border-color:var(--blue);color:#fff}
+
+.prompt{font-size:16.5px;margin:0 0 18px}
+.prompt .katex-display{margin:10px 0}
+
+/* choices */
+.choices{display:flex;flex-direction:column;gap:12px}
+.crow{display:flex;align-items:stretch;gap:8px}
+.choice{flex:1;display:flex;align-items:center;gap:14px;text-align:left;background:#fff;border:1.5px solid #9aa0a8;border-radius:10px;padding:11px 14px;min-height:52px;transition:border-color .12s, box-shadow .12s;position:relative}
+.choice:hover:not(:disabled){border-color:var(--blue)}
+.choice .letter{flex:none;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;font-weight:700;font-size:14px}
+.choice .ctext{flex:1}
+.crow.sel .choice{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue) inset}
+.crow.sel .letter{background:var(--blue);border-color:var(--blue);color:#fff}
+.crow.struck .choice{opacity:.55}
+.crow.struck .ctext,.crow.struck .letter{text-decoration:line-through}
+.crow.struck .choice::after{content:"";position:absolute;left:8px;right:8px;top:50%;height:1.5px;background:#000}
+.strike{flex:none;width:40px;border:0;background:none;display:none;align-items:center;justify-content:center;border-radius:8px}
+.strike span{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;font-size:12px;font-weight:700;position:relative}
+.strike span::after{content:"";position:absolute;left:-4px;right:-4px;top:50%;height:1.5px;background:var(--ink)}
+.strike:hover{background:var(--panel)}
+body.elim .strike{display:flex}
+.crow.struck .strike span{background:var(--ink);color:#fff}
+.crow.correct .choice{border-color:var(--ok);box-shadow:0 0 0 2px var(--ok) inset;background:var(--ok-soft)}
+.crow.correct .letter{background:var(--ok);border-color:var(--ok);color:#fff}
+.crow.wrong .choice{border-color:var(--bad);box-shadow:0 0 0 2px var(--bad) inset;background:var(--bad-soft)}
+.crow.wrong .letter{background:var(--bad);border-color:var(--bad);color:#fff}
+.choice:disabled{cursor:default}
+
+/* SPR */
+.spr{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
+.spr input{font-size:20px;width:170px;padding:10px 12px;border:1.5px solid #9aa0a8;border-radius:8px;font-variant-numeric:tabular-nums}
+.spr input:focus{border-color:var(--blue)}
+.spr .preview{font-size:13px;color:var(--muted)}
+.spr .preview b{display:block;font-size:22px;color:var(--ink);min-height:30px}
+.spr-note{font-size:13px;color:var(--muted);margin-top:8px}
+.spr.correct input{border-color:var(--ok);background:var(--ok-soft)}
+.spr.wrong input{border-color:var(--bad);background:var(--bad-soft)}
+
+/* explanation */
+.expl{margin-top:26px;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.verdict{padding:14px 16px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-weight:700}
+.verdict.ok{background:var(--ok-soft);color:var(--ok)}
+.verdict.bad{background:var(--bad-soft);color:var(--bad)}
+.verdict .meta{font-weight:500;color:var(--ink);font-size:14px}
+.verdict .pace-ok{color:var(--ok)} .verdict .pace-bad{color:var(--warn)}
+.xsec{padding:14px 16px;border-top:1px solid var(--line)}
+.xsec h4{margin:0 0 6px;font-size:12.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--navy)}
+.xsec p{margin:0}
+.xsec.short{background:#f3f5ff}
+.trap{display:flex;gap:12px;padding:10px 0;border-top:1px dashed var(--line)}
+.trap:first-of-type{border-top:0;padding-top:4px}
+.trap .tl{flex:none;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--bad);color:var(--bad);display:grid;place-items:center;font-weight:700;font-size:13px}
+.trap .tl.wide{width:auto;min-width:30px;border-radius:15px;padding:0 8px}
+.trap.mine{background:var(--bad-soft);margin:0 -16px;padding:10px 16px}
+.trap .you{display:inline-block;font-size:11.5px;font-weight:700;color:#fff;background:var(--bad);border-radius:4px;padding:0 6px;margin-left:6px;vertical-align:1px}
+.xactions{padding:12px 16px;border-top:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap;background:var(--panel)}
+
+/* buttons */
+.btn{border:1.5px solid var(--navy);background:#fff;color:var(--navy);border-radius:999px;padding:8px 18px;font-weight:700;font-size:14.5px}
+.btn:hover{background:var(--blue-soft)}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.primary:hover{background:#2840a8}
+.btn.danger{border-color:var(--bad);color:var(--bad)}
+.btn.danger:hover{background:var(--bad-soft)}
+.btn.sm{padding:5px 12px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* ---------- Footer ---------- */
+.footbar{position:fixed;bottom:0;left:0;right:0;height:var(--footbar-h);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 20px;background:#fff;border-top:2px dashed #b8bec7;z-index:40}
+.fb-left{font-size:13px;color:var(--muted);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.navbtn{background:var(--navy);color:#fff;border:0;border-radius:8px;padding:8px 16px;font-weight:700;font-size:14.5px;display:flex;align-items:center;gap:8px}
+.navbtn:hover{background:#26396a}
+.fb-right{display:flex;gap:8px}
+
+/* ---------- Calculator drawer ---------- */
+.calc{position:fixed;top:calc(var(--topbar-h) + var(--modebar-h));bottom:var(--footbar-h);left:0;width:var(--calc-w);background:#fff;border-right:1px solid var(--line);z-index:35;transform:translateX(-100%);transition:transform .25s ease;display:flex;flex-direction:column;box-shadow:4px 0 16px rgba(0,0,0,.06)}
+body.calc-open .calc{transform:none}
+.calc-head{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--navy);color:#fff;font-weight:700;font-size:14px;gap:8px}
+.calc-head a{color:#cfd8ff;font-size:12.5px;font-weight:500}
+.calc-head button{background:none;border:0;color:#fff;font-size:20px;line-height:1;padding:2px 6px}
+#calcHost{flex:1;min-height:0;position:relative}
+#calcHost iframe{width:100%;height:100%;border:0}
+.calc-loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:14px;text-align:center;padding:20px}
+
+/* ---------- Modal ---------- */
+.overlay{position:fixed;inset:0;background:rgba(15,22,40,.45);z-index:60;display:none;align-items:center;justify-content:center;padding:16px}
+.overlay.open{display:flex}
+.modal{background:#fff;border-radius:14px;width:min(860px,100%);max-height:calc(100vh - 32px);display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.25);animation:fade .2s ease}
+.modal.narrow{width:min(560px,100%)}
+.mhead{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--line)}
+.mhead h3{margin:0;font-size:18px}
+.mclose{border:0;background:none;font-size:26px;line-height:1;color:var(--muted);padding:0 4px}
+.mbody{padding:18px 20px;overflow-y:auto}
+.mfoot{padding:12px 20px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+textarea.code{width:100%;min-height:260px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;padding:12px;border:1px solid var(--line);border-radius:8px;resize:vertical;line-height:1.45}
+.hint{font-size:13.5px;color:var(--muted);margin:0 0 10px}
+.msg{font-size:14px;padding:8px 12px;border-radius:8px;margin-top:10px;display:none}
+.msg.ok{display:block;background:var(--ok-soft);color:var(--ok)}
+.msg.bad{display:block;background:var(--bad-soft);color:var(--bad);white-space:pre-wrap}
+
+/* navigator */
+.navgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:10px}
+.nbox{height:44px;border:1.5px dashed #7d848e;background:#fff;border-radius:4px;font-weight:700;position:relative;color:var(--blue)}
+.nbox.done{border-style:solid;border-color:var(--navy)}
+.nbox.r-ok{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.nbox.r-bad{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.nbox.cur{outline:3px solid var(--navy);outline-offset:2px}
+.nbox .fl{position:absolute;top:-7px;right:-5px;width:12px;height:15px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-bottom:14px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:5px;border:1.5px dashed #7d848e}
+
+/* analytics */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px}
+.kpi{border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.kpi .k{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.kpi .v{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+.kpi .s{font-size:12.5px;color:var(--muted)}
+table.stats{width:100%;border-collapse:collapse;font-size:14px}
+table.stats th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);border-bottom:1.5px solid var(--line);padding:6px 8px}
+table.stats td{border-bottom:1px solid #eceef1;padding:8px;vertical-align:middle}
+table.stats td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{height:8px;background:#eceef1;border-radius:4px;overflow:hidden;min-width:80px}
+.bar>span{display:block;height:100%;border-radius:4px}
+.h5{font-size:15px;margin:22px 0 8px}
+.empty{color:var(--muted);font-size:14px;padding:16px 0}
+.sectag{font-size:11px;font-weight:700;border-radius:4px;padding:1px 6px;background:#eceef1;color:var(--navy)}
+
+/* reference sheet */
+.refgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;font-size:14.5px}
+.refgrid div{border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.refgrid b{display:block;font-size:12.5px;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.4px}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:calc(var(--footbar-h) + 16px);transform:translateX(-50%) translateY(20px);background:var(--navy);color:#fff;padding:10px 18px;border-radius:10px;font-size:14.5px;box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:all .25s ease;z-index:80;max-width:calc(100vw - 32px)}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.toast.warn{background:var(--warn)}
+.empty-state{max-width:560px;margin:60px auto;text-align:center;color:var(--muted);padding:0 20px}
+.empty-state h2{color:var(--ink);font-size:22px}
+
+/* ---------- Responsive ---------- */
+@media (max-width:1100px){ :root{--calc-w:380px} .tool span.lbl{font-size:11px} }
+@media (max-width:900px){
+  body.calc-open main{left:0}
+  .calc{width:100%;top:auto;height:58vh;transform:translateY(110%);border-right:0;border-top:1px solid var(--line);box-shadow:0 -8px 24px rgba(0,0,0,.15)}
+  body.calc-open .calc{transform:none}
+  body.calc-open main{bottom:calc(58vh)}
+}
+@media (max-width:760px){
+  :root{--topbar-h:96px}
+  .topbar{flex-wrap:wrap;padding:6px 12px;height:auto;min-height:var(--topbar-h);row-gap:2px}
+  .tb-left{flex:1}
+  .tb-center{order:2}
+  .tb-right{order:3;width:100%;justify-content:space-between}
+  .tool{min-width:0;padding:4px 4px;font-size:11px}
+  .tool svg{width:19px;height:19px}
+  .split{display:block;overflow-y:auto;height:100%}
+  .divider{height:6px}
+  .divider::after{display:none}
+  .pane{overflow:visible;padding:18px 16px 24px}
+  .passage{font-size:16.5px}
+  .center-col{padding:18px 14px 40px}
+  .modebar{padding:0 12px}
+  .footbar{padding:0 10px}
+  .fb-left{display:none}
+  .navbtn{padding:8px 10px;font-size:13.5px}
+  .btn{padding:8px 14px}
+  .skilltag{display:none}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="tb-left">
+    <div class="tb-title" id="sectionTitle">Reading and Writing</div>
+    <div class="tb-sub">Hard Module 2 · 1550+ Trainer</div>
+  </div>
+  <div class="tb-center">
+    <div class="timer" id="timer"><span class="val" id="timerVal">0:00</span><span class="tgt" id="timerTgt">/ 1:10</span></div>
+    <div class="timer-ctrls">
+      <button class="pill" id="timerHide" title="Show or hide the timer">Hide</button>
+      <button class="pill" id="timerMode" title="Switch between stopwatch and countdown">Stopwatch</button>
+    </div>
+  </div>
+  <div class="tb-right">
+    <button class="tool" id="btnCalc" title="Desmos graphing calculator">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="2.5" width="14" height="19" rx="2"/><rect x="8" y="5.5" width="8" height="4" rx=".6"/><circle cx="9" cy="13" r=".9" fill="currentColor"/><circle cx="12" cy="13" r=".9" fill="currentColor"/><circle cx="15" cy="13" r=".9" fill="currentColor"/><circle cx="9" cy="17" r=".9" fill="currentColor"/><circle cx="12" cy="17" r=".9" fill="currentColor"/><circle cx="15" cy="17" r=".9" fill="currentColor"/></svg>
+      <span class="lbl">Calculator</span></button>
+    <button class="tool" id="btnRef" title="Math reference sheet">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/><path d="M4 18a2 2 0 0 1 2-2h12"/><path d="M8 7h6M8 10h4"/></svg>
+      <span class="lbl">Reference</span></button>
+    <button class="tool" id="btnStats" title="Analytics and error log">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20h16"/><rect x="6" y="11" width="3" height="7"/><rect x="11" y="6" width="3" height="12"/><rect x="16" y="13" width="3" height="5"/></svg>
+      <span class="lbl">Analytics</span></button>
+    <button class="tool" id="btnImport" title="Import custom questions (JSON)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/></svg>
+      <span class="lbl">Import</span></button>
+    <button class="tool" id="btnExport" title="Export error log for AI coaching">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h2"/></svg>
+      <span class="lbl">Export Log</span></button>
+  </div>
+</header>
+
+<nav class="modebar" id="modebar" aria-label="Question sets"></nav>
+
+<aside class="calc" id="calc" aria-label="Desmos graphing calculator">
+  <div class="calc-head">
+    <span>Desmos Graphing Calculator</span>
+    <span style="display:flex;align-items:center;gap:10px">
+      <a href="https://www.desmos.com/calculator" target="_blank" rel="noopener">Open full screen ↗</a>
+      <button id="calcClose" aria-label="Close calculator">×</button>
+    </span>
+  </div>
+  <div id="calcHost"><div class="calc-loading" id="calcLoading">Loading Desmos…</div></div>
+</aside>
+
+<main id="main"></main>
+
+<footer class="footbar">
+  <div class="fb-left" id="fbLeft">Hard Module 2</div>
+  <button class="navbtn" id="navBtn" aria-haspopup="dialog">Question 1 of 15 <span aria-hidden="true">▴</span></button>
+  <div class="fb-right">
+    <button class="btn" id="backBtn">Back</button>
+    <button class="btn primary" id="actionBtn">Submit</button>
+  </div>
+</footer>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true">
+  <div class="modal" id="modal">
+    <div class="mhead"><h3 id="mTitle"></h3><button class="mclose" id="mClose" aria-label="Close">×</button></div>
+    <div class="mbody" id="mBody"></div>
+    <div class="mfoot" id="mFoot"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* =====================================================================
+   1550+ DIGITAL SAT TRAINER — Hard Module 2
+   Single-file app. All progress is stored in localStorage on this device.
+   ===================================================================== */
+
+/* ---------------------------------------------------------------------
+   BUILT-IN QUESTION BANK (8 Reading & Writing, 7 Math)
+   Math uses $...$ (inline) and $$...$$ (display) LaTeX, rendered by KaTeX.
+   --------------------------------------------------------------------- */
+const BUILTIN = [
+/* ============================ READING & WRITING ============================ */
+{
+  id:"rw-01", section:"rw", domain:"Information and Ideas", skill:"Inferences", type:"mc",
+  passage:"<p>Many plants growing in nutrient-poor soils form partnerships with mycorrhizal fungi, which extend the plant’s effective root network in exchange for carbon the plant produces through photosynthesis. Ecologist Hafsa Qureshi hypothesized that in one alpine meadow, the orchid <i>Dactylorhiza maculata</i> receives more carbon from its fungal partner than it supplies—in effect, parasitizing the network. Because carbon that a plant obtains from fungi is enriched in the isotope carbon-13 relative to carbon the plant fixes itself, Qureshi compared carbon-13 levels in the orchid with those in neighboring plants that lack fungal partners. Adult orchids had carbon-13 levels indistinguishable from those of the neighboring plants, whereas orchid seedlings, which lack chlorophyll during their first months of growth, were markedly enriched in carbon-13. These findings suggest that <span class=\"blank\"></span></p>",
+  prompt:"Which choice most logically completes the text?",
+  choices:{
+    A:"adult <i>D. maculata</i> plants no longer form partnerships with mycorrhizal fungi.",
+    B:"Qureshi’s hypothesis is supported for adult orchids but not for orchid seedlings.",
+    C:"<i>D. maculata</i>’s reliance on fungal-supplied carbon is largely confined to an early stage of its development.",
+    D:"carbon-13 levels cannot reliably distinguish carbon a plant fixes itself from carbon it obtains from fungi."
+  },
+  answer:"C",
+  explanation:{
+    concept:"Logical completion (inference). The correct completion must account for ALL of the evidence and claim nothing beyond it. Here there are two findings that contrast by life stage, so the conclusion must be about life stage.",
+    shortcut:"Before looking at choices, compress the evidence to 6 words: “adults = own carbon; seedlings = fungal carbon.” The answer must contain BOTH halves. Only C mentions a developmental stage. Eliminate anything that adds a new claim (A), flips which group fits (B), or attacks the method the conclusion depends on (D).",
+    why:"Adult carbon-13 levels match plants with no fungal partners → adults get their carbon from photosynthesis. Seedlings (no chlorophyll yet) are enriched → they draw carbon from fungi. So the orchid depends on fungal carbon mainly early in life.",
+    traps:{
+      A:"Overreach. The isotope test tracks only where carbon comes from. An adult orchid could still partner with fungi for phosphorus or water while taking no carbon from them. “No carbon transfer” does not mean “no partnership.”",
+      B:"Reversal trap. The parasitism hypothesis is supported by the SEEDLING data, not the adult data. Students who skim “adults … indistinguishable” often assign the result to the wrong group.",
+      D:"Contradicts the premise. The method DID distinguish the two sources: seedlings were “markedly enriched.” Choosing D means rejecting the very experiment the conclusion is supposed to come from."
+    }
+  }
+},
+{
+  id:"rw-02", section:"rw", domain:"Craft and Structure", skill:"Words in Context", type:"mc",
+  passage:"<p>The following text is from a short story.</p><p>Mrs. Aldine had a way of receiving news that left her visitors uncertain whether it had reached her at all. She would set down her cup, consider the window for a moment, and then remark on the quality of the light, as though the announcement—of a marriage, a bankruptcy, a death—were merely one more <span class=\"blank\"></span> condition of the afternoon, to be noted and then permitted to pass.</p>",
+  prompt:"Which choice completes the text with the most logical and precise word or phrase?",
+  choices:{ A:"portentous", B:"salient", C:"intractable", D:"ephemeral" },
+  answer:"D",
+  explanation:{
+    concept:"Words in Context. The word must match how the CHARACTER treats the news, not how serious the news is in real life. The clues are “merely,” “one more … condition of the afternoon,” and “to be noted and then permitted to pass.”",
+    shortcut:"Cover the choices and predict a word from the clue right next to the blank: “noted and then permitted to pass” → “passing / fleeting.” Ephemeral means lasting a very short time. It matches in under 10 seconds.",
+    why:"<i>Ephemeral</i> means short-lived. Mrs. Aldine treats even a death as being like the afternoon light: noticed briefly and then allowed to fade.",
+    traps:{
+      A:"Real-world-knowledge trap. Marriages, bankruptcies, and deaths ARE portentous (momentous, ominous) events. But “merely” shows she treats them as trivial, and the word must reflect her framing.",
+      B:"<i>Salient</i> means prominent, standing out. That is the opposite of treating news as just “one more” unremarkable feature of the afternoon. It is tempting because it sounds sophisticated next to “condition.”",
+      C:"Collocation trap. “Intractable condition” is a familiar phrase, so it feels right. But intractable means hard to manage, and she handles the news effortlessly: she sets down her cup and comments on the light."
+    }
+  }
+},
+{
+  id:"rw-03", section:"rw", domain:"Expression of Ideas", skill:"Transitions", type:"mc",
+  passage:"<p>Economists have long assumed that remote work reduces the informal knowledge transfer that occurs when junior employees can observe and question senior colleagues. A 2023 study of software engineers at a large technology firm appeared to confirm this assumption: engineers whose teammates worked in the same building received 22 percent more feedback on their code than did engineers on fully distributed teams. <span class=\"blank\"></span> the same study found that this advantage came at a cost—senior engineers on co-located teams wrote significantly less code themselves, as mentoring consumed time that would otherwise have gone to their own projects.</p>",
+  prompt:"Which choice completes the text with the most logical transition?",
+  choices:{ A:"Consequently,", B:"Moreover,", C:"That said,", D:"Specifically," },
+  answer:"C",
+  explanation:{
+    concept:"Transitions. Name the relationship between the two sentences BEFORE reading the choices. Sentence 1 states a benefit; sentence 2 qualifies it with a cost. That is concession/contrast.",
+    shortcut:"The sentence after the blank tells you the answer: “this advantage came at a cost.” An “advantage … cost” pivot always calls for a contrast or concession transition. Only C belongs to that family. Time: about 15 seconds.",
+    why:"“That said” concedes the first finding (more feedback) and then introduces a qualifying drawback (less senior output). That is exactly the logical move the text makes.",
+    traps:{
+      A:"Causal trap. Mentoring DOES cause the lost coding time, but that cause-and-effect happens INSIDE the second sentence. The second finding is not a result of the 22% finding, so a causal transition between the sentences is wrong.",
+      B:"The most common Hard-module trap. Both sentences report findings “from the same study,” so “Moreover” (adding more) feels natural. But Moreover adds in the SAME direction, and the second finding cuts AGAINST the first.",
+      D:"“Specifically” would need the next sentence to break the 22% feedback finding down into detail. Instead it introduces a new, opposing consideration."
+    }
+  }
+},
+{
+  id:"rw-04", section:"rw", domain:"Information and Ideas", skill:"Command of Evidence (Quantitative)", type:"mc",
+  passage:"<table><caption>Yield Increase from Biochar Application, by Crop and Soil Type (%)</caption><thead><tr><th>Crop</th><th>Sandy soil</th><th>Clay soil</th></tr></thead><tbody><tr><td>Maize</td><td>18</td><td>3</td></tr><tr><td>Sorghum</td><td>21</td><td>2</td></tr><tr><td>Cowpea</td><td>16</td><td>4</td></tr></tbody></table><p style=\"margin-top:14px\">Biochar, a charcoal-like material produced by heating plant waste in a low-oxygen environment, is increasingly promoted as a soil additive that improves crop yields. Agronomist Tendai Moyo and colleagues applied biochar to plots of three crops grown in sandy and clay soils. They concluded that the benefit of biochar depends far more on soil type than on crop species.</p>",
+  prompt:"Which choice most effectively uses data from the table to support Moyo and colleagues’ conclusion?",
+  choices:{
+    A:"Biochar application increased the yields of all three crops in both sandy soil and clay soil.",
+    B:"Of the three crops, sorghum showed the largest yield increase in sandy soil, while cowpea showed the largest yield increase in clay soil.",
+    C:"Maize showed a larger yield increase than cowpea did in sandy soil but a smaller yield increase than cowpea did in clay soil.",
+    D:"For each crop, the yield increase in sandy soil was at least four times that in clay soil, whereas within each soil type the increases for the three crops differed by no more than five percentage points."
+  },
+  answer:"D",
+  explanation:{
+    concept:"Command of Evidence (Quantitative). On Hard modules, ALL four choices are usually accurate readings of the table. The filter is not “Is it true?” but “Does it prove THIS specific claim?” The claim is a comparison: soil effect > crop effect.",
+    shortcut:"Underline the claim’s structure: “depends MORE on soil type THAN on crop.” A valid answer must address BOTH sides of the comparison. Only D talks about soil-to-soil AND crop-to-crop differences. Check the arithmetic only for D: 18/3 = 6, 21/2 = 10.5, 16/4 = 4, so all are at least 4×. Sandy ranges from 16 to 21 (5 points) and clay from 2 to 4 (2 points). Verified.",
+    why:"D shows a large gap between soil types for every crop and a small gap between crops within each soil type. That is exactly the evidence that soil type matters more than crop species.",
+    traps:{
+      A:"True but irrelevant, the #1 Command of Evidence trap. It shows biochar helps everywhere but says nothing about WHAT the benefit depends on.",
+      B:"True, but it highlights differences BETWEEN CROPS. If anything, that emphasizes the factor the claim says matters LESS.",
+      C:"True and detailed, which feels rigorous. But it compares only two crops to each other. A one-pair, crop-versus-crop comparison cannot establish that soil matters more than crop."
+    }
+  }
+},
+{
+  id:"rw-05", section:"rw", domain:"Information and Ideas", skill:"Command of Evidence (Textual)", type:"mc",
+  passage:"<p>In a novel set in a coastal farming village, the narrator, Elsie, is portrayed as someone who habitually distrusts her own optimism.</p>",
+  prompt:"Which quotation from the novel most effectively illustrates this claim?",
+  choices:{
+    A:"“I told myself the harvest would be good this year, and then, as I always do, I began listing the reasons it would not be.”",
+    B:"“The fields were greener than I had seen them in a decade, and I said so to anyone who would listen.”",
+    C:"“My brother never believed a single hopeful thing I said, and I never understood why.”",
+    D:"“I have learned that a dry spring can ruin even the most carefully laid plans.”"
+  },
+  answer:"A",
+  explanation:{
+    concept:"Command of Evidence (Textual). Break the claim into required parts: (1) Elsie is optimistic, (2) SHE (not someone else) distrusts that optimism, (3) she does so HABITUALLY. The right quotation must show all three.",
+    shortcut:"Turn the claim into a checklist: [own optimism] + [self-doubt] + [habit]. Scan each quote for all three. A has “harvest would be good” (optimism), “listing the reasons it would not be” (distrust), and “as I always do” (habit). Done.",
+    why:"Elsie produces a hopeful prediction and then, by her own routine, immediately undercuts it. That is distrust of her own optimism, shown as a habit.",
+    traps:{
+      B:"Half the claim. It shows optimism, confidently broadcast, but no distrust of it at all.",
+      C:"Wrong agent. The distrust belongs to her BROTHER, and Elsie herself is puzzled by it (“never understood why”). That shows she does NOT share his doubt.",
+      D:"Shows a pessimistic general lesson about weather. It never references her own optimism, so there is nothing for her to distrust."
+    }
+  }
+},
+{
+  id:"rw-06", section:"rw", domain:"Standard English Conventions", skill:"Boundaries (Semicolons)", type:"mc",
+  passage:"<p>Chile’s Atacama Desert receives so little rainfall that some of its weather stations have never recorded measurable <span class=\"blank\"></span> have used its soils as analogs for the surface of Mars, testing instruments designed to detect microbial life.</p>",
+  prompt:"Which choice completes the text so that it conforms to the conventions of Standard English?",
+  choices:{
+    A:"precipitation, researchers",
+    B:"precipitation; for this reason, researchers",
+    C:"precipitation, for this reason, researchers",
+    D:"precipitation for this reason; researchers"
+  },
+  answer:"B",
+  explanation:{
+    concept:"Joining independent clauses. Two complete sentences need a semicolon, a period, or a comma + FANBOYS conjunction. A conjunctive adverb (for this reason, however, therefore) is NOT a conjunction. It belongs inside the clause it modifies, usually after the semicolon.",
+    shortcut:"Find two subject–verb pairs (“stations have … recorded” / “researchers have used”). That instantly kills every comma-only option (A, C). Between B and D, ask which clause “for this reason” logically belongs to. The dryness is the reason FOR the research, so it starts the second clause: B. Time: about 12 seconds.",
+    why:"B puts a semicolon between the two independent clauses and places “for this reason” at the start of the second clause, where it correctly links the dryness (cause) to the Mars research (effect).",
+    traps:{
+      A:"Comma splice: two independent clauses joined by only a comma.",
+      C:"The most tempting choice. Commas around “for this reason” feel natural because it is a parenthetical phrase. But the sentence is still a comma splice: a conjunctive adverb cannot join two clauses.",
+      D:"The punctuation is legal (a semicolon between clauses), but the logic breaks. It now says the stations never recorded rain “for this reason,” which points to nothing and reverses cause and effect. The test makers love this: correct punctuation, wrong placement."
+    }
+  }
+},
+{
+  id:"rw-07", section:"rw", domain:"Standard English Conventions", skill:"Boundaries (Dashes / Supplements)", type:"mc",
+  passage:"<p>The vaquita—a small porpoise found only in a shallow stretch of the northern Gulf of California, <span class=\"blank\"></span> considered the most endangered marine mammal in the world, with as few as ten individuals thought to remain.</p>",
+  prompt:"Which choice completes the text so that it conforms to the conventions of Standard English?",
+  choices:{ A:"Mexico, is", B:"Mexico; is", C:"Mexico—is", D:"Mexico is" },
+  answer:"C",
+  explanation:{
+    concept:"Supplementary (nonessential) elements must close with the SAME punctuation that opened them: dash…dash, comma…comma, parenthesis…parenthesis.",
+    shortcut:"Scan LEFT from the blank for the opener. There is a dash after “vaquita,” so the closer must be a dash. You don’t need to read the rest of the sentence. Time: about 3 seconds.",
+    why:"“—a small porpoise … Gulf of California, Mexico—” is a nonessential appositive opened with a dash, so it must close with a dash before the main verb “is.”",
+    traps:{
+      A:"Best trap on the page. Place names in the form “Gulf of California, Mexico,” normally take a comma after the country, so the comma looks required. But a comma here leaves the dash unclosed, and mixing a dash opener with a comma closer is never correct on the SAT.",
+      B:"A semicolon would separate “The vaquita—…Mexico” (no main verb) from “is considered…” (no subject). Neither side is an independent clause.",
+      D:"With no closer, the interruption never ends and the sentence reads as if “Mexico is considered the most endangered marine mammal.”"
+    }
+  }
+},
+{
+  id:"rw-08", section:"rw", domain:"Standard English Conventions", skill:"Form, Structure & Sense (Modifiers)", type:"mc",
+  passage:"<p>Originally developed to detect enemy submarines during the Second World War, <span class=\"blank\"></span></p>",
+  prompt:"Which choice completes the text so that it conforms to the conventions of Standard English?",
+  choices:{
+    A:"the magnetometer was later adapted by geophysicists to map magnetic “striping” on the seafloor, providing early evidence for the theory of plate tectonics.",
+    B:"geophysicists later adapted the magnetometer to map magnetic “striping” on the seafloor, providing early evidence for the theory of plate tectonics.",
+    C:"geophysicists’ later adaptation of the magnetometer allowed them to map magnetic “striping” on the seafloor, providing early evidence for the theory of plate tectonics.",
+    D:"magnetic “striping” on the seafloor was later mapped by geophysicists using the magnetometer, providing early evidence for the theory of plate tectonics."
+  },
+  answer:"A",
+  explanation:{
+    concept:"Dangling or misplaced modifiers. An introductory participial phrase (“Originally developed …”) must be followed IMMEDIATELY by the noun it describes.",
+    shortcut:"Ask “WHAT was originally developed to detect submarines?” (the magnetometer). Then read ONLY the first noun after the comma in each choice. Only A starts with “the magnetometer.” Time: about 5 seconds. You never need to read the rest of the choices.",
+    why:"In A, the subject right after the comma is “the magnetometer,” the thing that was developed to detect submarines. The modifier attaches correctly.",
+    traps:{
+      B:"Style-rule trap. Students are taught that active voice is “better,” so B feels stronger. But it says the GEOPHYSICISTS were developed to detect submarines.",
+      C:"Possessive trap. “Geophysicists’” comes first, but the grammatical subject is “adaptation,” and an adaptation was not developed during WWII. Hard modules use possessives to hide the real subject.",
+      D:"The subject is “magnetic striping,” which was not developed to detect submarines. Mentioning the magnetometer at the end is too late."
+    }
+  }
+},
+
+/* ================================== MATH ================================== */
+{
+  id:"m-01", section:"math", domain:"Advanced Math", skill:"Nonlinear Systems", type:"mc",
+  prompt:"$$y = x^2 + 6x + c$$ $$y = 2x - 3$$ In the system of equations above, $c$ is a constant. For what value of $c$ does the system have exactly one distinct real solution?",
+  choices:{ A:"$-3$", B:"$1$", C:"$4$", D:"$7$" },
+  answer:"B",
+  explanation:{
+    concept:"A line and a parabola have exactly one intersection point when the line is tangent to the parabola. Algebraically, the combined quadratic has a discriminant $b^2 - 4ac = 0$.",
+    shortcut:"DESMOS (about 15 s): type y = x^2 + 6x + c (accept the slider for c) and y = 2x − 3. Drag c until the line just touches the parabola: c = 1. ALGEBRA (about 25 s): set them equal, which gives $x^2 + 4x + (c+3) = 0$. Then $16 - 4(c+3) = 0 \\Rightarrow c = 1$.",
+    why:"$x^2 + 6x + c = 2x - 3 \\Rightarrow x^2 + 4x + (c + 3) = 0$. One solution requires $4^2 - 4(1)(c+3) = 0$, so $c + 3 = 4$ and $c = 1$. Check: $x^2 + 4x + 4 = (x+2)^2$, a single root.",
+    traps:{
+      A:"Sets the constant term $c + 3$ equal to 0. That gives $x^2 + 4x = 0$, which has TWO solutions (0 and −4). Making the constant vanish is not the same as making the discriminant vanish.",
+      C:"Forgot to move the −3. Solving $x^2 + 4x + c = 0$ with a zero discriminant gives $c = 4$. This is the most common error.",
+      D:"Sign slip when moving the 3: wrote $c - 3 = 4$. With $c = 7$ the discriminant is $16 - 40 < 0$, which gives NO real solutions."
+    }
+  }
+},
+{
+  id:"m-02", section:"math", domain:"Geometry and Trigonometry", skill:"Circle Equations", type:"spr",
+  prompt:"$$x^2 + y^2 - 10x + 8y + k = 0$$ In the $xy$-plane, the graph of the equation above is a circle with radius $7$. What is the value of $k$?",
+  answer:["-8"],
+  explanation:{
+    concept:"Complete the square to reach standard form $(x-h)^2 + (y-k)^2 = r^2$. Every constant you add to complete a square must be added to the other side too.",
+    shortcut:"Memorize this formula: for $x^2 + y^2 + Dx + Ey + F = 0$, $r^2 = \\left(\\tfrac{D}{2}\\right)^2 + \\left(\\tfrac{E}{2}\\right)^2 - F$. So $49 = 25 + 16 - k$, which gives $k = -8$. Time: about 10 seconds, with no squaring work.",
+    why:"$(x^2 - 10x + 25) + (y^2 + 8y + 16) = -k + 25 + 16$, so $(x-5)^2 + (y+4)^2 = 41 - k$. Set $41 - k = 7^2 = 49$, which gives $k = -8$.",
+    traps:{
+      "8":"Sign error when moving $k$: wrote $41 + k = 49$. Remember that $k$ starts on the LEFT, so it becomes $-k$ on the right.",
+      "34":"Forgot to square the radius: set $41 - k = 7$. The right side of standard form is $r^2$, not $r$.",
+      "90":"Added instead of subtracted: wrote $k = 41 + 49$. Write the full equation out once to lock in the signs."
+    }
+  }
+},
+{
+  id:"m-03", section:"math", domain:"Advanced Math", skill:"Quadratic Discriminant", type:"mc",
+  prompt:"$$2x^2 + bx + b = 0$$ In the equation above, $b$ is a constant. If the equation has no real solutions, which of the following could be the value of $b$?",
+  choices:{ A:"$-2$", B:"$0$", C:"$5$", D:"$8$" },
+  answer:"C",
+  explanation:{
+    concept:"No real solutions ⇔ discriminant < 0 (strictly). Here $b^2 - 4(2)(b) = b^2 - 8b < 0$, so $b(b-8) < 0$, which gives $0 < b < 8$.",
+    shortcut:"DESMOS: graph y = x^2 − 8x and look where it is BELOW the x-axis: strictly between 0 and 8. Or just plug each choice into $b^2 - 8b$ (about 5 s each): −2 → 20, 0 → 0, 5 → −15 ✓, 8 → 0.",
+    why:"For $b = 5$: $25 - 40 = -15 < 0$, so there are no real solutions.",
+    traps:{
+      A:"Division trap. Students “simplify” $b^2 < 8b$ to $b < 8$ by dividing by $b$, which is invalid when $b$ is negative. For $b = -2$ the discriminant is $4 + 16 = 20 > 0$, giving two real solutions.",
+      B:"Boundary trap. $b = 0$ gives $2x^2 = 0$, so $x = 0$ is ONE real solution. A discriminant equal to 0 means one solution, not none.",
+      D:"Boundary trap. $b = 8$ gives $64 - 64 = 0$, one real solution ($x = -2$). “No real solutions” requires a strict inequality."
+    }
+  }
+},
+{
+  id:"m-04", section:"math", domain:"Advanced Math", skill:"Equivalent Expressions", type:"mc",
+  prompt:"$$(ax + 3)(5x^2 - bx + 4) = 20x^3 - 9x^2 - 2x + 12$$ The equation above is true for all values of $x$, where $a$ and $b$ are constants. What is the value of $a + b$?",
+  choices:{ A:"$10$", B:"$4$", C:"$-2$", D:"$24$" },
+  answer:"A",
+  explanation:{
+    concept:"If two polynomials are equal for ALL $x$, their coefficients match term by term. Expand only the terms you need. You never have to expand the whole product.",
+    shortcut:"Match two coefficients only. $x^3$: $5a = 20$, so $a = 4$. $x^2$: $-ab + 15 = -9$, so $-4b = -24$ and $b = 6$. Then $a + b = 10$. Use the $x$ term as a 3-second check: $4a - 3b = 16 - 18 = -2$ ✓.",
+    why:"$a = 4$ and $b = 6$, so $a + b = 10$.",
+    traps:{
+      B:"Stopped after finding $a = 4$ and bubbled it in. On Hard modules, always reread what the question asks for.",
+      C:"Sign trap. Treated the middle term as $+bx$, which gives $4b + 15 = -9$, so $b = -6$ and $a + b = -2$. Copy the minus sign with the variable.",
+      D:"Computed $ab = 24$ instead of $a + b$. The test deliberately includes the product as a distractor."
+    }
+  }
+},
+{
+  id:"m-05", section:"math", domain:"Geometry and Trigonometry", skill:"Right-Triangle Trig & Similarity", type:"mc",
+  prompt:"In triangle $ABC$, angle $B$ is a right angle and $\\tan A = \\frac{8}{15}$. Triangle $DEF$ is similar to triangle $ABC$, where vertices $D$, $E$, and $F$ correspond to vertices $A$, $B$, and $C$, respectively, and each side of triangle $DEF$ is $3$ times the length of its corresponding side in triangle $ABC$. What is the value of $\\sin F$?",
+  choices:{ A:"$\\frac{8}{17}$", B:"$\\frac{8}{15}$", C:"$\\frac{15}{8}$", D:"$\\frac{15}{17}$" },
+  answer:"D",
+  explanation:{
+    concept:"(1) Similar triangles have identical trig ratios, so the scale factor of 3 is irrelevant. (2) In a right triangle, the sine of one acute angle equals the cosine of the other: $\\sin C = \\cos A$.",
+    shortcut:"Ignore the “3 times.” F corresponds to C, so $\\sin F = \\sin C = \\cos A$. The ratio 8/15 points to the 8–15–17 triple, so $\\cos A = \\frac{15}{17}$. Time: about 15 seconds.",
+    why:"$\\tan A = \\frac{BC}{AB} = \\frac{8}{15}$, so the hypotenuse is $AC = 17$. $\\sin C = \\frac{\\text{opposite } C}{\\text{hyp}} = \\frac{AB}{AC} = \\frac{15}{17}$, and $\\sin F = \\sin C$.",
+    traps:{
+      A:"Found $\\sin A$, the wrong angle. This is the most common trap: students compute the sine of the angle they were given information about.",
+      B:"Just copied $\\tan A$. It is a ratio from the problem, so it looks familiar.",
+      C:"This is $\\tan C$ (opposite/adjacent from C’s perspective). Also, a sine can never exceed 1, so you can eliminate it on sight."
+    }
+  }
+},
+{
+  id:"m-06", section:"math", domain:"Algebra", skill:"Systems with No Solution", type:"mc",
+  prompt:"$$3x - ky = 8$$ $$12x - 20y = c$$ In the system of equations above, $k$ and $c$ are constants. If the system has no solution, which of the following must be true?",
+  choices:{
+    A:"$k = 5$ and $c = 32$",
+    B:"$k = 5$ and $c \\neq 32$",
+    C:"$k = -5$ and $c \\neq 32$",
+    D:"$k \\neq 5$ and $c = 32$"
+  },
+  answer:"B",
+  explanation:{
+    concept:"No solution means the lines are parallel: the same slope (proportional $x$ and $y$ coefficients) but a different intercept (the constants are NOT in the same proportion).",
+    shortcut:"Scale the first equation to match the $x$-coefficient: multiply by 4 to get $12x - 4ky = 32$. Parallel requires $4k = 20$, so $k = 5$. Not the same line requires $c \\neq 32$. Time: about 15 seconds.",
+    why:"With $k = 5$, the equations are $12x - 20y = 32$ and $12x - 20y = c$. If $c \\neq 32$, no point satisfies both.",
+    traps:{
+      A:"With $c = 32$ the two equations are IDENTICAL, which gives infinitely many solutions, not none. This is the classic “same line vs. parallel line” mix-up.",
+      C:"Sign error with the $-ky$ term. With $k = -5$, the first equation becomes $3x + 5y = 8$, which has a different slope from $12x - 20y = c$, so there is exactly one solution.",
+      D:"If $k \\neq 5$, the slopes differ and the lines cross exactly once, whatever $c$ is."
+    }
+  }
+},
+{
+  id:"m-07", section:"math", domain:"Geometry and Trigonometry", skill:"Arcs, Sectors & Radians", type:"spr",
+  prompt:"Points $A$ and $B$ lie on a circle with center $O$ and radius $9$. The length of minor arc $AB$ is $6\\pi$. The area of the sector bounded by radii $OA$ and $OB$ and minor arc $AB$ is $k\\pi$. What is the value of $k$?",
+  answer:["27"],
+  explanation:{
+    concept:"Arc length $s = r\\theta$ and sector area $A = \\tfrac{1}{2}r^2\\theta$ (with $\\theta$ in radians). Combining them gives $A = \\tfrac{1}{2}rs$.",
+    shortcut:"Skip the angle entirely: sector area = ½ × radius × arc length = ½ · 9 · 6π = 27π. (Think of the sector as a triangle with base = arc and height = radius.) Time: about 8 seconds.",
+    why:"$\\theta = \\frac{6\\pi}{9} = \\frac{2\\pi}{3}$. Area $= \\tfrac12 (81)\\left(\\tfrac{2\\pi}{3}\\right) = 27\\pi$, so $k = 27$.",
+    traps:{
+      "54":"Forgot the ½: computed $r \\times s = 54\\pi$.",
+      "81":"Gave the area of the WHOLE circle ($81\\pi$) instead of the sector.",
+      "120":"Found the central angle in degrees ($\\tfrac{2\\pi}{3} = 120^\\circ$) and entered it as $k$. That answers the wrong question."
+    }
+  }
+}
+];
+
+/* ---------------------------------------------------------------------
+   JSON TEMPLATE for importing custom "twin" questions
+   --------------------------------------------------------------------- */
+const JSON_TEMPLATE = [
+  {
+    "id": "twin-rw-001",
+    "section": "rw",
+    "domain": "Expression of Ideas",
+    "skill": "Transitions",
+    "type": "mc",
+    "passage": "<p>Passage text goes here. Use <span class=\"blank\"></span> for a blank. Simple HTML (p, i, b, table) is allowed.</p>",
+    "prompt": "Which choice completes the text with the most logical transition?",
+    "choices": { "A": "However,", "B": "Moreover,", "C": "Thus,", "D": "For instance," },
+    "answer": "A",
+    "explanation": {
+      "concept": "The core rule or skill tested.",
+      "shortcut": "The 1550+ speed strategy (Desmos / elimination / prediction).",
+      "why": "Why the correct answer is correct.",
+      "traps": { "B": "Why B is tempting + its flaw.", "C": "Why C is tempting + its flaw.", "D": "Why D is tempting + its flaw." }
+    }
+  },
+  {
+    "id": "twin-math-001",
+    "section": "math",
+    "domain": "Advanced Math",
+    "skill": "Circle Equations",
+    "type": "spr",
+    "prompt": "$$x^2 + y^2 + 6x - 4y = k$$ The graph is a circle with radius $5$. What is $k$?",
+    "answer": ["12"],
+    "explanation": {
+      "concept": "Complete the square; r^2 = (D/2)^2 + (E/2)^2 - F.",
+      "shortcut": "9 + 4 + k = 25, so k = 12.",
+      "why": "(x+3)^2 + (y-2)^2 = k + 13 = 25.",
+      "traps": { "-12": "Sign error moving k.", "5": "Forgot to square r." }
+    }
+  }
+];
+
+/* ---------------------------------------------------------------------
+   STATE & STORAGE
+   --------------------------------------------------------------------- */
+const LS_KEY = "dsat1550_trainer_v1";
+const TARGET = { rw:70, math:95 };
+const SECTION_NAME = { rw:"Reading and Writing", math:"Math" };
+
+function defaultStore(){
+  return { attempts:[], flagged:[], weakness:[], custom:[], settings:{ timerHidden:false, timerMode:"stopwatch" } };
+}
+function loadStore(){
+  try{
+    const raw = localStorage.getItem(LS_KEY);
+    if(!raw) return defaultStore();
+    const s = Object.assign(defaultStore(), JSON.parse(raw));
+    s.settings = Object.assign(defaultStore().settings, s.settings||{});
+    return s;
+  }catch(e){ return defaultStore(); }
+}
+let store = loadStore();
+function save(){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(store)); }
+  catch(e){ toast("Could not save progress (storage full or blocked).", true); }
+}
+
+// Per-session (not persisted) state
+const session = { selected:{}, struck:{}, result:{}, elapsed:{}, alerted:{}, spr:{} };
+let mode = "all";
+let list = [];
+let idx = 0;
+let elimOn = false;
+
+const $ = s => document.querySelector(s);
+const allQuestions = () => BUILTIN.concat(store.custom);
+const qById = id => allQuestions().find(q => q.id === id);
+const isFlagged = id => store.flagged.includes(id);
+
+/* ---------------------------------------------------------------------
+   HTML SANITIZER for imported content (keeps simple formatting)
+   --------------------------------------------------------------------- */
+function sanitize(html){
+  if(html == null) return "";
+  html = String(html);
+  const doc = new DOMParser().parseFromString("<div>"+html+"</div>","text/html");
+  const root = doc.body.firstChild;
+  root.querySelectorAll("script,style,iframe,object,embed,link,meta,form,input,button,textarea,select").forEach(n=>n.remove());
+  root.querySelectorAll("*").forEach(el=>{
+    [...el.attributes].forEach(a=>{
+      const n = a.name.toLowerCase(), v = (a.value||"").toLowerCase().trim();
+      if(n.startsWith("on") || ((n==="href"||n==="src"||n==="xlink:href") && v.startsWith("javascript:"))) el.removeAttribute(a.name);
+    });
+  });
+  return root.innerHTML;
+}
+const esc = s => String(s==null?"":s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const stripHtml = s => { const d=document.createElement("div"); d.innerHTML=String(s||""); return (d.textContent||"").replace(/\s+/g," ").trim(); };
+
+/* ---------------------------------------------------------------------
+   MATH RENDERING
+   --------------------------------------------------------------------- */
+function renderMath(el){
+  if(!el || !window.renderMathInElement) return;
+  try{
+    window.renderMathInElement(el,{
+      delimiters:[{left:"$$",right:"$$",display:true},{left:"\\(",right:"\\)",display:false},{left:"$",right:"$",display:false}],
+      throwOnError:false
+    });
+  }catch(e){}
+}
+window.addEventListener("katex-ready", ()=>renderMath($("#main")));
+
+/* ---------------------------------------------------------------------
+   LIST BUILDING / MODES
+   --------------------------------------------------------------------- */
+const MODES = [
+  {key:"all",   label:"All Questions"},
+  {key:"rw",    label:"Reading & Writing"},
+  {key:"math",  label:"Math"},
+  {key:"flagged", label:"⚑ Flagged"},
+  {key:"weak",  label:"⚠ Weakness Drill"},
+  {key:"custom",label:"Custom / Imported"}
+];
+function questionsFor(m){
+  const all = allQuestions();
+  switch(m){
+    case "rw": return all.filter(q=>q.section==="rw");
+    case "math": return all.filter(q=>q.section==="math");
+    case "flagged": return all.filter(q=>isFlagged(q.id));
+    case "weak": return all.filter(q=>store.weakness.includes(q.id));
+    case "custom": return all.filter(q=>q._custom);
+    default: return all.slice().sort((a,b)=>(a.section===b.section?0:a.section==="rw"?-1:1));
+  }
+}
+function renderModebar(){
+  $("#modebar").innerHTML = MODES.map(m=>`<button class="mode ${m.key===mode?"on":""}" data-mode="${m.key}">${m.label}<span class="cnt">${questionsFor(m.key).length}</span></button>`).join("");
+}
+function setMode(m, keepId){
+  mode = m;
+  list = questionsFor(m);
+  const i = keepId ? list.findIndex(q=>q.id===keepId) : -1;
+  idx = i>=0 ? i : 0;
+  renderModebar();
+  render();
+}
+$("#modebar").addEventListener("click", e=>{
+  const b = e.target.closest("[data-mode]"); if(!b) return;
+  setMode(b.dataset.mode);
+});
+
+/* ---------------------------------------------------------------------
+   RENDER CURRENT QUESTION
+   --------------------------------------------------------------------- */
+const FLAG_SVG = `<svg viewBox="0 0 14 18"><path d="M1.5 1.5h11v15l-5.5-4-5.5 4z"/></svg>`;
+
+function current(){ return list[idx]; }
+
+function render(){
+  const main = $("#main");
+  const q = current();
+  if(!q){
+    const msg = {
+      flagged:["No flagged questions yet","Use “Mark for Review” on any question to add it here."],
+      weak:["Weakness Drill is empty","Every question you miss is saved here automatically. Answer it correctly to clear it."],
+      custom:["No custom questions yet","Click Import to paste JSON twin questions."]
+    }[mode] || ["No questions","Try another set."];
+    main.innerHTML = `<div class="empty-state"><h2>${msg[0]}</h2><p>${msg[1]}</p>${mode==="custom"?`<button class="btn primary" onclick="openImport()">Import questions</button>`:`<button class="btn" onclick="setMode('all')">Back to all questions</button>`}</div>`;
+    $("#navBtn").innerHTML = `No questions`;
+    $("#actionBtn").disabled = true; $("#backBtn").disabled = true;
+    $("#sectionTitle").textContent = MODES.find(m=>m.key===mode).label;
+    updateTools(null); updateTimerDisplay();
+    return;
+  }
+  $("#actionBtn").disabled = false;
+  const res = session.result[q.id];
+  const qHtml = questionBlock(q, res);
+
+  if(q.section==="rw"){
+    main.innerHTML = `<div class="split">
+      <section class="pane" aria-label="Passage"><div class="passage">${q._custom?sanitize(q.passage):q.passage||""}</div></section>
+      <div class="divider" aria-hidden="true"></div>
+      <section class="pane" aria-label="Question"><div class="q-inner">${qHtml}</div></section>
+    </div>`;
+  }else{
+    main.innerHTML = `<div class="center-col"><div class="center-inner">${q.passage?`<div class="passage" style="margin-bottom:16px">${sanitize(q.passage)}</div>`:""}${qHtml}</div></div>`;
+  }
+  renderMath(main);
+  bindQuestion(q);
+
+  $("#sectionTitle").textContent = (mode===q.section) ? SECTION_NAME[q.section] : `${SECTION_NAME[q.section]} · ${MODES.find(m=>m.key===mode).label}`;
+  $("#navBtn").innerHTML = `Question ${idx+1} of ${list.length} <span aria-hidden="true">▴</span>`;
+  $("#backBtn").disabled = idx===0;
+  $("#actionBtn").textContent = res ? (idx < list.length-1 ? "Next" : "Finish") : "Submit";
+  $("#fbLeft").textContent = `${q.domain||""}${q.domain?" · ":""}${q.skill||""}`;
+  updateTools(q);
+  updateTimerDisplay();
+}
+
+function questionBlock(q, res){
+  const flagged = isFlagged(q.id);
+  const P = q._custom ? sanitize : (x=>x);
+  let body = "";
+  if(q.type==="spr"){
+    const val = res ? res.choice : (session.spr[q.id]||"");
+    body = `<div class="spr ${res?(res.correct?"correct":"wrong"):""}">
+        <input id="sprInput" inputmode="decimal" autocomplete="off" maxlength="7" placeholder="Your answer" value="${esc(val)}" ${res?"disabled":""} aria-label="Student-produced response">
+        <div class="preview">Answer Preview:<b id="sprPreview">${esc(val)}</b></div>
+      </div>
+      <div class="spr-note">Student-produced response: enter one answer. Fractions (e.g. 7/2) and decimals are accepted; negative answers are allowed.</div>`;
+  }else{
+    const sel = res ? res.choice : session.selected[q.id];
+    const struck = session.struck[q.id] || [];
+    body = `<div class="choices" role="radiogroup">` + ["A","B","C","D"].filter(L=>q.choices && q.choices[L]!=null).map(L=>{
+      let cls = "crow";
+      if(sel===L) cls+=" sel";
+      if(struck.includes(L)) cls+=" struck";
+      if(res){ if(L===q.answer) cls+=" correct"; else if(L===res.choice) cls+=" wrong"; }
+      return `<div class="${cls}" data-l="${L}">
+        <button class="choice" data-l="${L}" role="radio" aria-checked="${sel===L}" ${res?"disabled":""}><span class="letter">${L}</span><span class="ctext">${P(q.choices[L])}</span></button>
+        <button class="strike" data-strike="${L}" title="Eliminate choice ${L}" aria-label="Eliminate choice ${L}" ${res?"disabled":""}><span>${L}</span></button>
+      </div>`;
+    }).join("") + `</div>`;
+  }
+  return `<div class="qhead">
+      <span class="qnum">${idx+1}</span>
+      <button class="flagbtn ${flagged?"on":""}" id="flagBtn" aria-pressed="${flagged}">${FLAG_SVG}<span>${flagged?"Marked for Review":"Mark for Review"}</span></button>
+      <span class="skilltag">${esc(q.skill||"")}</span>
+      ${q.type!=="spr"?`<button class="abc ${elimOn?"on":""}" id="abcBtn" title="Answer eliminator (E)" aria-pressed="${elimOn}">ABC</button>`:""}
+    </div>
+    <div class="prompt">${P(q.prompt)}</div>
+    ${body}
+    ${res ? explanationBlock(q,res) : ""}`;
+}
+
+function explanationBlock(q,res){
+  const x = q.explanation || {};
+  const P = q._custom ? sanitize : (s=>s);
+  const target = TARGET[q.section];
+  const over = res.time > target;
+  const correctDisp = q.type==="spr" ? esc([].concat(q.answer)[0]) : q.answer;
+  let traps = "";
+  const T = x.traps || {};
+  if(q.type==="spr"){
+    const keys = Object.keys(T);
+    const yourNorm = normNum(res.choice);
+    traps = keys.map(k=>{
+      const mine = !res.correct && yourNorm!==null && normNum(k)!==null && Math.abs(normNum(k)-yourNorm)<1e-6;
+      return `<div class="trap ${mine?"mine":""}"><span class="tl wide">${esc(k)}</span><div>${P(T[k])}${mine?'<span class="you">YOU CHOSE THIS</span>':""}</div></div>`;
+    }).join("");
+    if(!res.correct && !keys.some(k=>normNum(k)!==null && Math.abs(normNum(k)-normNum(res.choice))<1e-6)){
+      traps += `<div class="trap mine"><span class="tl wide">${esc(res.choice||"—")}</span><div>Your answer isn’t one of the classic trap values. Rework the problem step by step against the “Why it’s right” line above to find where your work diverged.<span class="you">YOUR ANSWER</span></div></div>`;
+    }
+  }else{
+    traps = ["A","B","C","D"].filter(L=>L!==q.answer && q.choices[L]!=null).map(L=>{
+      const mine = res.choice===L;
+      return `<div class="trap ${mine?"mine":""}"><span class="tl">${L}</span><div>${T[L]?P(T[L]):"<i>No trap note provided.</i>"}${mine?'<span class="you">YOU CHOSE THIS</span>':""}</div></div>`;
+    }).join("");
+  }
+  return `<div class="expl" id="expl">
+    <div class="verdict ${res.correct?"ok":"bad"}">
+      <span>${res.correct?"✓ Correct":"✗ Incorrect"} ${res.correct?"":`— correct answer: ${correctDisp}`}</span>
+      <span class="meta">Time: <b>${fmt(res.time)}</b> <span class="${over?"pace-bad":"pace-ok"}">(${over?`${res.time-target}s over`:"within"} ${target}s 1550+ pace)</span></span>
+    </div>
+    ${x.concept?`<div class="xsec"><h4>Core Concept / Rule Tested</h4><p>${P(x.concept)}</p></div>`:""}
+    ${x.shortcut?`<div class="xsec short"><h4>⚡ The 1550+ Shortcut</h4><p>${P(x.shortcut)}</p></div>`:""}
+    ${x.why?`<div class="xsec"><h4>Why the Answer Is ${correctDisp}</h4><p>${P(x.why)}</p></div>`:""}
+    ${traps?`<div class="xsec"><h4>Trap Breakdown</h4>${traps}</div>`:""}
+    <div class="xactions">
+      <button class="btn sm" id="retryBtn">↻ Retry this question</button>
+      ${q.section==="math"?`<button class="btn sm" id="calcFromExpl">Open Desmos</button>`:""}
+    </div>
+  </div>`;
+}
+
+function bindQuestion(q){
+  const flagBtn = $("#flagBtn");
+  flagBtn && flagBtn.addEventListener("click", ()=>toggleFlag(q.id));
+  const abc = $("#abcBtn");
+  abc && abc.addEventListener("click", toggleElim);
+  document.querySelectorAll(".choice").forEach(b=>b.addEventListener("click", ()=>selectChoice(q, b.dataset.l)));
+  document.querySelectorAll(".strike").forEach(b=>b.addEventListener("click", ()=>toggleStrike(q, b.dataset.strike)));
+  const inp = $("#sprInput");
+  if(inp){
+    inp.addEventListener("input", ()=>{
+      inp.value = inp.value.replace(/[^0-9.\/\-−]/g,"");
+      session.spr[q.id] = inp.value;
+      $("#sprPreview").textContent = inp.value;
+    });
+    inp.addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(); submit(); } });
+  }
+  const r = $("#retryBtn"); r && r.addEventListener("click", ()=>retry(q));
+  const c = $("#calcFromExpl"); c && c.addEventListener("click", ()=>openCalc(true));
+}
+
+/* ---------------------------------------------------------------------
+   INTERACTIONS
+   --------------------------------------------------------------------- */
+function selectChoice(q, L){
+  if(session.result[q.id]) return;
+  session.selected[q.id] = L;
+  // Selecting an eliminated choice un-eliminates it (Bluebook behavior)
+  const s = session.struck[q.id] || [];
+  if(s.includes(L)) session.struck[q.id] = s.filter(x=>x!==L);
+  refreshChoices(q);
+}
+function toggleStrike(q, L){
+  if(session.result[q.id]) return;
+  const s = session.struck[q.id] || (session.struck[q.id]=[]);
+  if(s.includes(L)) session.struck[q.id] = s.filter(x=>x!==L);
+  else { s.push(L); if(session.selected[q.id]===L) delete session.selected[q.id]; }
+  refreshChoices(q);
+}
+function refreshChoices(q){
+  const sel = session.selected[q.id], s = session.struck[q.id]||[];
+  document.querySelectorAll(".crow").forEach(r=>{
+    const L = r.dataset.l;
+    r.classList.toggle("sel", sel===L);
+    r.classList.toggle("struck", s.includes(L));
+    r.querySelector(".choice").setAttribute("aria-checked", sel===L);
+  });
+}
+function toggleElim(){
+  elimOn = !elimOn;
+  document.body.classList.toggle("elim", elimOn);
+  const b = $("#abcBtn"); if(b){ b.classList.toggle("on", elimOn); b.setAttribute("aria-pressed", elimOn); }
+}
+function toggleFlag(id){
+  if(isFlagged(id)) store.flagged = store.flagged.filter(x=>x!==id);
+  else store.flagged.push(id);
+  save();
+  const on = isFlagged(id), b = $("#flagBtn");
+  if(b){ b.classList.toggle("on",on); b.setAttribute("aria-pressed",on); b.querySelector("span").textContent = on?"Marked for Review":"Mark for Review"; }
+  renderModebar();
+}
+
+function normNum(s){
+  if(s==null) return null;
+  s = String(s).trim().replace(/−/g,"-").replace(/\s+/g,"");
+  if(!s) return null;
+  if(/^-?\d+\/\d+$/.test(s)){ const [a,b]=s.split("/").map(Number); return b===0?null:a/b; }
+  if(/^-?(\d+\.?\d*|\.\d+)$/.test(s)) return parseFloat(s);
+  return null;
+}
+function checkSpr(q, val){
+  const v = normNum(val);
+  if(v===null) return false;
+  return [].concat(q.answer).some(a=>{ const n = normNum(a); return n!==null && Math.abs(n-v) < 1e-4; });
+}
+
+function submit(){
+  const q = current(); if(!q) return;
+  if(session.result[q.id]){ next(); return; }
+  let choice, correct;
+  if(q.type==="spr"){
+    choice = (session.spr[q.id]||"").trim();
+    if(normNum(choice)===null){ toast("Enter a number, fraction, or decimal first."); $("#sprInput")&&$("#sprInput").focus(); return; }
+    correct = checkSpr(q, choice);
+  }else{
+    choice = session.selected[q.id];
+    if(!choice){ toast("Select an answer first (or eliminate and guess: never leave one blank)."); return; }
+    correct = choice===q.answer;
+  }
+  const time = session.elapsed[q.id]||0;
+  session.result[q.id] = { choice, correct, time };
+  store.attempts.push({ id:q.id, section:q.section, domain:q.domain||"", skill:q.skill||"Uncategorized", choice, correct, time, ts:Date.now(), mode, eliminated:(session.struck[q.id]||[]).slice() });
+  if(correct){
+    if(store.weakness.includes(q.id)){ store.weakness = store.weakness.filter(x=>x!==q.id); toast("✓ Cleared from your Weakness Drill."); }
+  }else if(!store.weakness.includes(q.id)){ store.weakness.push(q.id); }
+  save();
+  render();
+  renderModebar();
+  const ex = $("#expl"); if(ex) ex.scrollIntoView({behavior:"smooth", block:"start"});
+}
+function retry(q){
+  delete session.result[q.id]; delete session.selected[q.id]; delete session.struck[q.id]; delete session.spr[q.id];
+  session.elapsed[q.id] = 0; delete session.alerted[q.id];
+  render();
+}
+function next(){
+  if(idx < list.length-1){ idx++; render(); }
+  else { toast("End of this set. Open Analytics to review your performance."); }
+}
+function back(){ if(idx>0){ idx--; render(); } }
+$("#actionBtn").addEventListener("click", submit);
+$("#backBtn").addEventListener("click", back);
+
+/* ---------------------------------------------------------------------
+   PACING TIMER
+   --------------------------------------------------------------------- */
+function fmt(sec){ const s=Math.abs(Math.round(sec)); return `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`; }
+function updateTimerDisplay(){
+  const q = current(), el = $("#timer");
+  el.classList.toggle("hidden-t", store.settings.timerHidden);
+  $("#timerHide").textContent = store.settings.timerHidden ? "Show" : "Hide";
+  $("#timerMode").textContent = store.settings.timerMode==="countdown" ? "Countdown" : "Stopwatch";
+  if(!q){ $("#timerVal").textContent="0:00"; $("#timerTgt").textContent=""; el.classList.remove("over"); return; }
+  const t = session.result[q.id] ? session.result[q.id].time : (session.elapsed[q.id]||0);
+  const target = TARGET[q.section];
+  const over = t > target;
+  el.classList.toggle("over", over);
+  if(store.settings.timerMode==="countdown"){
+    $("#timerVal").textContent = over ? `+${fmt(t-target)}` : fmt(target-t);
+    $("#timerTgt").textContent = over ? "over pace" : "left";
+  }else{
+    $("#timerVal").textContent = fmt(t);
+    $("#timerTgt").textContent = `/ ${fmt(target)}`;
+  }
+}
+setInterval(()=>{
+  const q = current();
+  if(!q || session.result[q.id] || document.hidden || $("#overlay").classList.contains("open")) return;
+  session.elapsed[q.id] = (session.elapsed[q.id]||0) + 1;
+  const target = TARGET[q.section];
+  if(session.elapsed[q.id] === target+1 && !session.alerted[q.id]){
+    session.alerted[q.id] = true;
+    toast(`⏱ Pace alert: ${target}s passed. A 1550+ test-taker eliminates, guesses, flags, and moves on.`, true, 4500);
+  }
+  updateTimerDisplay();
+}, 1000);
+$("#timerHide").addEventListener("click", ()=>{ store.settings.timerHidden = !store.settings.timerHidden; save(); updateTimerDisplay(); });
+$("#timerMode").addEventListener("click", ()=>{ store.settings.timerMode = store.settings.timerMode==="countdown"?"stopwatch":"countdown"; save(); updateTimerDisplay(); });
+
+/* ---------------------------------------------------------------------
+   DESMOS CALCULATOR
+   Uses the official Desmos API (public demo key from Desmos' docs).
+   Falls back to an iframe embed of desmos.com if the API can't load.
+   For heavy production use, request a free key at desmos.com/api.
+   --------------------------------------------------------------------- */
+let calcState = "idle", calculator = null;
+function loadDesmos(){
+  if(calcState!=="idle") return;
+  calcState = "loading";
+  const fallback = ()=>{
+    if(calcState==="ready") return;
+    calcState = "ready";
+    $("#calcHost").innerHTML = `<iframe src="https://www.desmos.com/calculator" title="Desmos graphing calculator" allow="clipboard-write"></iframe>`;
+  };
+  const timer = setTimeout(fallback, 9000);
+  const s = document.createElement("script");
+  s.src = "https://www.desmos.com/api/v1.11/calculator.js?apiKey=dcb31709b452b1cf9dc26972add0fda6";
+  s.onload = ()=>{
+    clearTimeout(timer);
+    try{
+      $("#calcHost").innerHTML = "";
+      const host = document.createElement("div"); host.style.cssText="position:absolute;inset:0";
+      $("#calcHost").appendChild(host);
+      calculator = Desmos.GraphingCalculator(host, { keypad:true, expressions:true, settingsMenu:true, zoomButtons:true, expressionsTopbar:true, border:false });
+      calcState = "ready";
+    }catch(e){ calcState="loading"; fallback(); }
+  };
+  s.onerror = ()=>{ clearTimeout(timer); fallback(); };
+  document.head.appendChild(s);
+}
+function openCalc(force){
+  const open = force===true ? true : !document.body.classList.contains("calc-open");
+  document.body.classList.toggle("calc-open", open);
+  $("#btnCalc").classList.toggle("active", open);
+  if(open){ loadDesmos(); setTimeout(()=>{ try{ calculator && calculator.resize(); }catch(e){} }, 300); }
+}
+$("#btnCalc").addEventListener("click", ()=>openCalc());
+$("#calcClose").addEventListener("click", ()=>{ document.body.classList.remove("calc-open"); $("#btnCalc").classList.remove("active"); });
+
+function updateTools(q){
+  const isMath = q && q.section==="math";
+  $("#btnCalc").hidden = !isMath;
+  $("#btnRef").hidden = !isMath;
+  if(!isMath && document.body.classList.contains("calc-open")){ document.body.classList.remove("calc-open"); $("#btnCalc").classList.remove("active"); }
+}
+
+/* ---------------------------------------------------------------------
+   MODAL HELPERS
+   --------------------------------------------------------------------- */
+function openModal(title, bodyHtml, footHtml, narrow){
+  $("#mTitle").textContent = title;
+  $("#mBody").innerHTML = bodyHtml;
+  $("#mFoot").innerHTML = footHtml || `<button class="btn" data-close>Close</button>`;
+  $("#mFoot").style.display = footHtml===false ? "none" : "flex";
+  $("#modal").classList.toggle("narrow", !!narrow);
+  $("#overlay").classList.add("open");
+  renderMath($("#mBody"));
+}
+function closeModal(){ $("#overlay").classList.remove("open"); }
+$("#mClose").addEventListener("click", closeModal);
+$("#overlay").addEventListener("click", e=>{ if(e.target.id==="overlay" || e.target.closest("[data-close]")) closeModal(); });
+
+/* ---------------------------------------------------------------------
+   QUESTION NAVIGATOR
+   --------------------------------------------------------------------- */
+$("#navBtn").addEventListener("click", ()=>{
+  if(!list.length) return;
+  const boxes = list.map((q,i)=>{
+    const r = session.result[q.id];
+    let cls = "nbox";
+    if(r) cls += r.correct ? " r-ok" : " r-bad";
+    else if(session.selected[q.id] || session.spr[q.id]) cls += " done";
+    if(i===idx) cls += " cur";
+    return `<button class="${cls}" data-go="${i}" title="${esc(q.skill||"")}">${i+1}${isFlagged(q.id)?`<svg class="fl" viewBox="0 0 14 18"><path d="M1.5 1.5h11v15l-5.5-4-5.5 4z" fill="#c8102e"/></svg>`:""}</button>`;
+  }).join("");
+  openModal(`${MODES.find(m=>m.key===mode).label}: Questions`,
+    `<div class="legend"><span><i style="border-color:var(--navy)"></i>Current</span><span><i></i>Unanswered</span><span><i style="border-style:solid;border-color:var(--navy)"></i>Answer selected</span><span><i style="border-style:solid;background:var(--ok-soft);border-color:var(--ok)"></i>Correct</span><span><i style="border-style:solid;background:var(--bad-soft);border-color:var(--bad)"></i>Incorrect</span><span><svg width="11" height="14" viewBox="0 0 14 18" style="vertical-align:-2px"><path d="M1.5 1.5h11v15l-5.5-4-5.5 4z" fill="#c8102e"/></svg> Flagged</span></div>
+     <div class="navgrid">${boxes}</div>`, null, true);
+  $("#mBody").querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click", ()=>{ idx = +b.dataset.go; closeModal(); render(); }));
+});
+
+/* ---------------------------------------------------------------------
+   REFERENCE SHEET
+   --------------------------------------------------------------------- */
+$("#btnRef").addEventListener("click", ()=>{
+  openModal("Math Reference Sheet", `<div class="refgrid">
+    <div><b>Circle</b>$A = \\pi r^2$, $C = 2\\pi r$</div>
+    <div><b>Rectangle / Triangle</b>$A = \\ell w$, $A = \\tfrac12 bh$</div>
+    <div><b>Pythagorean theorem</b>$c^2 = a^2 + b^2$</div>
+    <div><b>Special right triangles</b>$x,\\ x\\sqrt3,\\ 2x$ (30-60-90)<br>$s,\\ s,\\ s\\sqrt2$ (45-45-90)</div>
+    <div><b>Volumes</b>$V=\\ell wh$, $V=\\pi r^2h$<br>$V=\\tfrac43\\pi r^3$, $V=\\tfrac13\\pi r^2h$, $V=\\tfrac13\\ell wh$</div>
+    <div><b>Facts</b>$360^\\circ$ (or $2\\pi$ rad) in a circle; triangle angles sum to $180^\\circ$</div>
+  </div>
+  <h4 class="h5">Not on the official sheet, but must-know for 1550+</h4>
+  <div class="refgrid">
+    <div><b>Discriminant</b>$b^2-4ac$: $&gt;0$ two, $=0$ one, $&lt;0$ none</div>
+    <div><b>Circle general form</b>$r^2 = (\\tfrac D2)^2 + (\\tfrac E2)^2 - F$</div>
+    <div><b>Sector & arc</b>$s = r\\theta$, $A = \\tfrac12 r^2\\theta = \\tfrac12 rs$</div>
+    <div><b>Vieta</b>Sum $= -\\tfrac ba$, product $= \\tfrac ca$</div>
+    <div><b>Vertex</b>$x = -\\tfrac{b}{2a}$</div>
+    <div><b>Complementary trig</b>$\\sin x^\\circ = \\cos(90^\\circ - x^\\circ)$</div>
+  </div>`, null);
+});
+
+/* ---------------------------------------------------------------------
+   ANALYTICS
+   --------------------------------------------------------------------- */
+function computeStats(){
+  const A = store.attempts;
+  const sec = { rw:{n:0,c:0,t:0,onPace:0}, math:{n:0,c:0,t:0,onPace:0} };
+  const skills = {};
+  A.forEach(a=>{
+    const s = sec[a.section] || (sec[a.section]={n:0,c:0,t:0,onPace:0});
+    s.n++; s.c += a.correct?1:0; s.t += a.time; if(a.time <= (TARGET[a.section]||90)) s.onPace++;
+    const k = a.section+"|"+a.skill;
+    const sk = skills[k] || (skills[k]={section:a.section, skill:a.skill, n:0, c:0, t:0});
+    sk.n++; sk.c += a.correct?1:0; sk.t += a.time;
+  });
+  // first-try accuracy
+  const seen = new Set(); let ft=0, ftc=0;
+  A.forEach(a=>{ if(!seen.has(a.id)){ seen.add(a.id); ft++; if(a.correct) ftc++; } });
+  return { sec, skills:Object.values(skills), total:A.length, correct:A.filter(a=>a.correct).length, ft, ftc };
+}
+const pct = (c,n)=> n? Math.round(100*c/n) : 0;
+const barColor = p => p>=85 ? "var(--ok)" : p>=65 ? "#d69e00" : "var(--bad)";
+
+$("#btnStats").addEventListener("click", openStats);
+function openStats(){
+  const S = computeStats();
+  if(!S.total){
+    openModal("Analytics & Error Log", `<div class="empty">No attempts yet. Answer a few questions and your accuracy by sub-topic, pacing, and error log will show up here.</div>`, null, true);
+    return;
+  }
+  const rw = S.sec.rw, m = S.sec.math;
+  const kpi = (k,v,s)=>`<div class="kpi"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
+  const skillsSorted = S.skills.sort((a,b)=> (a.c/a.n)-(b.c/b.n) || b.n-a.n);
+  const rows = skillsSorted.map(s=>{
+    const p = pct(s.c,s.n), avg = Math.round(s.t/s.n), tgt = TARGET[s.section];
+    return `<tr><td><span class="sectag">${s.section==="rw"?"R&W":"Math"}</span> ${esc(s.skill)}</td>
+      <td class="num">${s.c}/${s.n}</td>
+      <td style="width:28%"><div class="bar"><span style="width:${p}%;background:${barColor(p)}"></span></div></td>
+      <td class="num"><b>${p}%</b></td>
+      <td class="num" style="color:${avg>tgt?"var(--warn)":"inherit"}">${avg}s${avg>tgt?" ⚠":""}</td></tr>`;
+  }).join("");
+  const recent = store.attempts.slice(-12).reverse().map(a=>{
+    const q = qById(a.id);
+    return `<tr><td>${new Date(a.ts).toLocaleDateString()}</td><td><span class="sectag">${a.section==="rw"?"R&W":"Math"}</span> ${esc(a.skill)}</td><td class="num">${esc(a.choice)}${q&&!a.correct?` → ${esc(q.type==="spr"?[].concat(q.answer)[0]:q.answer)}`:""}</td><td>${a.correct?'<span style="color:var(--ok);font-weight:700">✓</span>':'<span style="color:var(--bad);font-weight:700">✗</span>'}</td><td class="num">${a.time}s</td></tr>`;
+  }).join("");
+  openModal("Analytics & Error Log", `
+    <div class="kpis">
+      ${kpi("Overall accuracy", pct(S.correct,S.total)+"%", `${S.correct}/${S.total} attempts`)}
+      ${kpi("First-try accuracy", pct(S.ftc,S.ft)+"%", `${S.ftc}/${S.ft} unique questions`)}
+      ${kpi("R&W avg time", rw.n?Math.round(rw.t/rw.n)+"s":"—", rw.n?`${pct(rw.onPace,rw.n)}% within 70s · ${pct(rw.c,rw.n)}% acc.`:"no attempts")}
+      ${kpi("Math avg time", m.n?Math.round(m.t/m.n)+"s":"—", m.n?`${pct(m.onPace,m.n)}% within 95s · ${pct(m.c,m.n)}% acc.`:"no attempts")}
+      ${kpi("Weakness Drill", store.weakness.length, "questions to re-master")}
+    </div>
+    <h4 class="h5">Accuracy by sub-topic (weakest first)</h4>
+    <table class="stats"><thead><tr><th>Skill</th><th>Score</th><th></th><th>Acc.</th><th>Avg time</th></tr></thead><tbody>${rows}</tbody></table>
+    <h4 class="h5">Recent attempts</h4>
+    <table class="stats"><thead><tr><th>Date</th><th>Skill</th><th>Answer</th><th></th><th>Time</th></tr></thead><tbody>${recent}</tbody></table>
+  `, `<button class="btn danger" id="resetBtn">Reset all progress</button><button class="btn" id="drillBtn">Start Weakness Drill</button><button class="btn primary" id="expBtn2">Export Error Log</button>`);
+  $("#resetBtn").addEventListener("click", ()=>{
+    if(confirm("Erase all attempts, flags and the Weakness Drill? (Custom imported questions are kept.)")){
+      const custom = store.custom, settings = store.settings;
+      store = defaultStore(); store.custom = custom; store.settings = settings; save();
+      for(const k in session) session[k] = {};
+      closeModal(); setMode(mode); toast("Progress reset.");
+    }
+  });
+  $("#drillBtn").addEventListener("click", ()=>{ closeModal(); setMode("weak"); });
+  $("#expBtn2").addEventListener("click", openExport);
+}
+
+/* ---------------------------------------------------------------------
+   EXPORT ERROR LOG (for AI coaching)
+   --------------------------------------------------------------------- */
+function buildErrorLog(){
+  const S = computeStats();
+  const misses = store.attempts.filter(a=>!a.correct);
+  const L = [];
+  L.push("=== DIGITAL SAT 1550+ ERROR LOG ===");
+  L.push(`Exported: ${new Date().toLocaleString()}`);
+  L.push(`Overall: ${S.correct}/${S.total} correct (${pct(S.correct,S.total)}%) | First-try: ${pct(S.ftc,S.ft)}%`);
+  if(S.sec.rw.n) L.push(`Reading & Writing: ${pct(S.sec.rw.c,S.sec.rw.n)}% accuracy, avg ${Math.round(S.sec.rw.t/S.sec.rw.n)}s (target 70s), ${pct(S.sec.rw.onPace,S.sec.rw.n)}% on pace`);
+  if(S.sec.math.n) L.push(`Math: ${pct(S.sec.math.c,S.sec.math.n)}% accuracy, avg ${Math.round(S.sec.math.t/S.sec.math.n)}s (target 95s), ${pct(S.sec.math.onPace,S.sec.math.n)}% on pace`);
+  const weak = S.skills.filter(s=>s.c<s.n).sort((a,b)=>(a.c/a.n)-(b.c/b.n)).slice(0,6);
+  if(weak.length){
+    L.push("", "WEAKEST SUB-TOPICS:");
+    weak.forEach(s=>L.push(`- [${s.section==="rw"?"R&W":"Math"}] ${s.skill}: ${s.c}/${s.n} (${pct(s.c,s.n)}%), avg ${Math.round(s.t/s.n)}s`));
+  }
+  L.push("", `MISSED QUESTIONS (${misses.length} misses across ${new Set(misses.map(m=>m.id)).size} questions):`);
+  if(!misses.length) L.push("None yet.");
+  misses.forEach((a,i)=>{
+    const q = qById(a.id);
+    const tgt = TARGET[a.section];
+    L.push("", `${i+1}. [${a.section==="rw"?"Reading & Writing":"Math"} | ${a.domain} | ${a.skill}] id: ${a.id}`);
+    if(q){
+      if(q.section==="rw" && q.passage) L.push(`   Passage: ${stripHtml(q.passage).slice(0,600)}`);
+      L.push(`   Question: ${stripHtml(q.prompt)}`);
+      if(q.type==="spr"){
+        L.push(`   My answer: ${a.choice}   |   Correct: ${[].concat(q.answer).join(" or ")}`);
+        const t = q.explanation && q.explanation.traps && Object.keys(q.explanation.traps).find(k=>normNum(k)===normNum(a.choice));
+        if(t) L.push(`   Trap I fell for: ${stripHtml(q.explanation.traps[t])}`);
+      }else{
+        L.push(`   My answer: ${a.choice}) ${stripHtml(q.choices[a.choice])}`);
+        L.push(`   Correct:   ${q.answer}) ${stripHtml(q.choices[q.answer])}`);
+        const trap = q.explanation && q.explanation.traps && q.explanation.traps[a.choice];
+        if(trap) L.push(`   Trap I fell for: ${stripHtml(trap)}`);
+      }
+    }else{
+      L.push(`   My answer: ${a.choice} (question no longer in bank)`);
+    }
+    L.push(`   Time: ${a.time}s (target ${tgt}s)${a.time>tgt?" ⚠ OVER PACE":""}${a.eliminated&&a.eliminated.length?` | Eliminated: ${a.eliminated.join(", ")}`:""} | ${new Date(a.ts).toLocaleDateString()}`);
+  });
+  L.push("", "--- REQUEST ---");
+  L.push("Based on this error log, generate a targeted set of Hard Module 2 \"twin\" questions that attack the same skills and the exact traps I fell for. Return them as a JSON array in my trainer's import format (id, section, domain, skill, type, passage, prompt, choices, answer, explanation{concept, shortcut, why, traps}).");
+  return L.join("\n");
+}
+async function copyText(text){
+  try{ await navigator.clipboard.writeText(text); return true; }
+  catch(e){
+    const ta = document.createElement("textarea"); ta.value = text; ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.select();
+    let ok=false; try{ ok = document.execCommand("copy"); }catch(_){}
+    ta.remove(); return ok;
+  }
+}
+$("#btnExport").addEventListener("click", openExport);
+async function openExport(){
+  const log = buildErrorLog();
+  openModal("Export My Error Log", `<p class="hint">Paste this into your AI coaching chat to get targeted twin questions. It was copied to your clipboard automatically. If that was blocked, use the Copy button.</p><textarea class="code" id="logBox" readonly>${esc(log)}</textarea><div class="msg" id="expMsg"></div>`,
+    `<button class="btn" data-close>Close</button><button class="btn primary" id="copyLog">Copy to Clipboard</button>`);
+  const ok = await copyText(log);
+  const m = $("#expMsg"); if(m){ m.className = "msg "+(ok?"ok":"bad"); m.textContent = ok ? "✓ Copied to clipboard." : "Auto-copy was blocked. Click “Copy to Clipboard” or select the text manually."; }
+  $("#copyLog").addEventListener("click", async ()=>{ const ok2 = await copyText(log); toast(ok2?"✓ Error log copied.":"Copy failed. Select the text manually."); });
+}
+
+/* ---------------------------------------------------------------------
+   IMPORT CUSTOM QUESTIONS
+   --------------------------------------------------------------------- */
+$("#btnImport").addEventListener("click", openImport);
+function openImport(){
+  openModal("Import Custom “Twin” Questions", `
+    <p class="hint">Paste a JSON <b>array</b> of questions (or a single question object). Use <code>"type":"mc"</code> with choices A–D and a letter answer, or <code>"type":"spr"</code> with an array of accepted answers. Math LaTeX goes in <code>$...$</code>. In JSON, write backslashes doubled (e.g. <code>\\\\frac{1}{2}</code>).</p>
+    <textarea class="code" id="importBox" placeholder='[ { "id": "...", "section": "math", ... } ]'></textarea>
+    <div class="msg" id="impMsg"></div>
+    <p class="hint" style="margin-top:12px">Custom questions in your bank: <b id="customCount">${store.custom.length}</b></p>`,
+    `<button class="btn danger" id="clearCustom" ${store.custom.length?"":"disabled"}>Delete all custom</button>
+     <button class="btn" id="copyTpl">Copy JSON Template</button>
+     <button class="btn" id="loadTpl">Insert template</button>
+     <button class="btn primary" id="doImport">Import</button>`);
+  const tpl = JSON.stringify(JSON_TEMPLATE, null, 2);
+  $("#copyTpl").addEventListener("click", async ()=>{ const ok = await copyText(tpl); toast(ok?"✓ JSON template copied.":"Copy failed. Use “Insert template” instead."); });
+  $("#loadTpl").addEventListener("click", ()=>{ $("#importBox").value = tpl; });
+  $("#clearCustom").addEventListener("click", ()=>{
+    if(!confirm(`Delete all ${store.custom.length} custom questions?`)) return;
+    const ids = new Set(store.custom.map(q=>q.id));
+    store.custom = []; store.flagged = store.flagged.filter(i=>!ids.has(i)); store.weakness = store.weakness.filter(i=>!ids.has(i));
+    save(); closeModal(); setMode(mode==="custom"?"all":mode); toast("Custom questions deleted.");
+  });
+  $("#doImport").addEventListener("click", doImport);
+}
+function validateQuestion(raw, i){
+  const errs = [];
+  const q = JSON.parse(JSON.stringify(raw||{}));
+  const tag = `Item ${i+1}${q.id?` (${q.id})`:""}`;
+  if(typeof q !== "object" || Array.isArray(q)) return {errs:[`${tag}: not an object.`]};
+  q.section = String(q.section||"").toLowerCase();
+  if(q.section==="reading"||q.section==="reading & writing"||q.section==="rw"||q.section==="reading and writing") q.section="rw";
+  if(q.section!=="rw" && q.section!=="math") errs.push(`${tag}: "section" must be "rw" or "math".`);
+  q.type = (q.type||"mc").toLowerCase();
+  if(q.type!=="mc" && q.type!=="spr") errs.push(`${tag}: "type" must be "mc" or "spr".`);
+  if(!q.prompt) errs.push(`${tag}: missing "prompt".`);
+  if(q.type==="mc"){
+    if(!q.choices || typeof q.choices!=="object") errs.push(`${tag}: "choices" object with A–D is required.`);
+    else if(["A","B","C","D"].some(L=>q.choices[L]==null)) errs.push(`${tag}: choices must include A, B, C and D.`);
+    q.answer = String(q.answer||"").toUpperCase().trim();
+    if(!["A","B","C","D"].includes(q.answer)) errs.push(`${tag}: "answer" must be A, B, C or D.`);
+  }else{
+    q.answer = [].concat(q.answer).map(String).filter(Boolean);
+    if(!q.answer.length || q.answer.some(a=>normNum(a)===null)) errs.push(`${tag}: SPR "answer" must be an array of numbers/fractions, e.g. ["-8"] or ["7/2","3.5"].`);
+  }
+  if(q.section==="rw" && !q.passage) q.passage = "";
+  q.domain = q.domain || (q.section==="rw"?"Reading & Writing":"Math");
+  q.skill = q.skill || "Custom";
+  q.explanation = q.explanation && typeof q.explanation==="object" ? q.explanation : {};
+  q.explanation.traps = q.explanation.traps && typeof q.explanation.traps==="object" ? q.explanation.traps : {};
+  q._custom = true;
+  return {q, errs};
+}
+function doImport(){
+  const box = $("#importBox"), msg = $("#impMsg");
+  let data;
+  try{ data = JSON.parse(box.value.trim()); }
+  catch(e){ msg.className="msg bad"; msg.textContent = "Invalid JSON: "+e.message+"\nTip: backslashes in LaTeX must be doubled inside JSON strings (\\\\frac)."; return; }
+  if(!Array.isArray(data)) data = [data];
+  if(!data.length){ msg.className="msg bad"; msg.textContent="Nothing to import."; return; }
+  const allErrs = [], good = [];
+  const existing = new Set(allQuestions().map(q=>q.id));
+  data.forEach((raw,i)=>{
+    const {q, errs} = validateQuestion(raw,i);
+    if(errs.length){ allErrs.push(...errs); return; }
+    let id = String(q.id || `custom-${Date.now().toString(36)}-${i}`).replace(/\s+/g,"-");
+    let base = id, n = 2;
+    while(existing.has(id)) id = `${base}-${n++}`;
+    q.id = id; existing.add(id); good.push(q);
+  });
+  if(allErrs.length){ msg.className="msg bad"; msg.textContent = `Nothing imported. Fix these first:\n• ` + allErrs.join("\n• "); return; }
+  store.custom.push(...good); save();
+  msg.className="msg ok"; msg.textContent = `✓ Imported ${good.length} question${good.length>1?"s":""}. Opening the Custom set…`;
+  $("#customCount").textContent = store.custom.length;
+  setTimeout(()=>{ closeModal(); setMode("custom", good[0].id); }, 700);
+}
+
+/* ---------------------------------------------------------------------
+   TOAST
+   --------------------------------------------------------------------- */
+let toastT;
+function toast(text, warn, ms){
+  const t = $("#toast"); t.textContent = text; t.classList.toggle("warn", !!warn); t.classList.add("show");
+  clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove("show"), ms||2600);
+}
+
+/* ---------------------------------------------------------------------
+   KEYBOARD SHORTCUTS
+   A–D select · E eliminator · F flag · Enter submit/next · ←/→ navigate · Esc close
+   --------------------------------------------------------------------- */
+document.addEventListener("keydown", e=>{
+  if(e.key==="Escape"){ if($("#overlay").classList.contains("open")) closeModal(); return; }
+  if($("#overlay").classList.contains("open")) return;
+  const tag = (e.target.tagName||"").toLowerCase();
+  if(tag==="input"||tag==="textarea"||e.metaKey||e.ctrlKey||e.altKey) return;
+  if(document.activeElement && document.activeElement.closest && document.activeElement.closest("#calc")) return;
+  const q = current(); if(!q) return;
+  const k = e.key.toLowerCase();
+  if(["a","b","c","d"].includes(k) && q.type!=="spr"){ selectChoice(q, k.toUpperCase()); e.preventDefault(); return; }
+  if(k==="e" && q.type!=="spr"){ toggleElim(); return; }
+  if(k==="f"){ toggleFlag(q.id); return; }
+  if(e.key==="Enter"){ if(document.activeElement && document.activeElement.tagName==="BUTTON") return; submit(); e.preventDefault(); return; }
+  if(e.key==="ArrowRight"){ next(); return; }
+  if(e.key==="ArrowLeft"){ back(); return; }
+});
+
+/* ---------------------------------------------------------------------
+   INIT
+   --------------------------------------------------------------------- */
+store.custom.forEach(q=>q._custom = true);
+setMode("all");
+</script>
+</body>
+</html>
